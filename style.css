@@ -123,3 +123,27 @@ body {
     font-weight: bold;
     transform: scale(1.1);
 }
+
+
+@media (max-width: 768px) {
+    #gameLayout {
+        flex-direction: column;
+    }
+
+    #difficultyControls {
+        flex-direction: row;
+        margin-left: 0;
+        margin-top: 10px;
+        margin-bottom: 20px;
+    }
+
+    #container {
+        transform: scale(0.8);
+    }
+}
+
+@media (max-width: 500px) {
+    #container {
+        transform: scale(0.55);
+    }
+}
