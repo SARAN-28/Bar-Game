@@ -1,41 +1,124 @@
 const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
 const area = document.getElementById("barArea");
+const easyBtn = document.getElementById("easyBtn");
+const hardBtn = document.getElementById("hardBtn");
+const gameOverSound = new Audio("fireworks-show-rockets-exploding-gfx-sounds-3-3-00-14.mp3")
+const dropSound = new Audio("Drop 3.mp3")
 
-let currentBar = null;
-let maxBar = 7
+let bar = null;
+let interval = null;
 
-function createBar() {
+let left = 0;
+let direction = 1;
 
-    currentBar = document.createElement("div");
+let previousLeft = 0;
+let previousWidth = 200;
 
-    currentBar.style.width = "250px";
-    currentBar.style.height = "68px";
-    currentBar.style.background = "blue";
+let areaWidth = 600;
+let barHeight = 50;
 
-    currentBar.style.animationPlayState = "running";
+let speed = 5
 
-    area.appendChild(currentBar);
-}
+easyBtn.addEventListener("click", function () {
+    if (bar) return;
+    speed = 5;
+    easyBtn.classList.add("active");
+    hardBtn.classList.remove("active");
+});
+
+hardBtn.addEventListener("click", function () {
+    if (bar) return;
+    speed = 10
+    hardBtn.classList.add("active");
+    easyBtn.classList.remove("active");
+});
 
 startBtn.addEventListener("click", function () {
 
-    if (!currentBar) {
-        createBar();
-    }
+    if (bar) return;
+
+    createNewBar();
 });
 
 stopBtn.addEventListener("click", function () {
 
-    if (!currentBar) return;
+    if (!bar) return;
 
-    currentBar.style.animationPlayState = "paused";
+    clearInterval(interval);
+    dropSound.currentTime = 0
+    dropSound.play()
 
-    let totalBars = area.children.length;
+    let currentLeft = left;
+    let currentWidth = previousWidth;
 
-    if (totalBars === maxBar) {
-        alert("Game Over")
-        return
+    if (area.children.length === 1) {
+        previousLeft = currentLeft;
+        createNewBar();
+        return;
     }
-    createBar();
+
+    let overlap =
+        Math.min(previousLeft + previousWidth, currentLeft + currentWidth) -
+        Math.max(previousLeft, currentLeft);
+
+    if (overlap <= 0) {
+        alert("Game Over! You missed the box.");
+        return;
+    }
+
+    let newLeft = Math.max(previousLeft, currentLeft);
+
+    bar.style.width = overlap + "px";
+    bar.style.left = newLeft + "px";
+
+    previousLeft = newLeft;
+    previousWidth = overlap;
+
+    if (area.children.length === 10) {
+        gameOverSound.play()
+
+        confetti({
+            particleCount: 600,
+            spread: 200,
+            origin: { y: 0.6 },
+            colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00']
+        });
+
+        setTimeout(function () {
+            alert("YOU WIN!");
+        }, 4000)
+        return;
+    }
+
+    createNewBar();
 });
+
+function createNewBar() {
+
+    bar = document.createElement("div");
+    bar.className = "bar";
+
+    let height = area.children.length * barHeight;
+
+    bar.style.bottom = height + "px";
+    bar.style.width = previousWidth + "px";
+    bar.style.left = previousLeft + "px";
+
+    area.appendChild(bar);
+
+    left = previousLeft;
+    direction = 1;
+
+    interval = setInterval(function () {
+
+        left += speed * direction;
+
+        if (left <= 0 || left + previousWidth >= areaWidth) {
+            direction = direction * -1;
+        }
+
+        bar.style.left = left + "px";
+
+    }, 20);
+}
